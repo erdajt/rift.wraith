@@ -289,14 +289,24 @@ function M.setup(options)
 		show(name, ctx)
 	end
 
+	local offered = {}
+	for _, name in ipairs({ "scratch", "side" }) do
+		if places[name] then
+			offered[#offered + 1] = name .. (places[name].key and " (" .. spoken(places[name].key) .. ")" or "")
+		end
+	end
+	offered = table.concat(offered, " or ")
+
 	-- named is the shell a command means: the one it names, or the one shown last.
 	local function named(argument)
-		local name = argument ~= nil and argument:match("^%s*(%S+)%s*$") or nil
-		if name == nil then
-			return recent or places.scratch and "scratch" or "side"
+		local name = (argument or ""):match("^%s*(.-)%s*$")
+		if name == "" then
+			name = recent or places.scratch and "scratch" or places.side and "side" or ""
 		end
 		if not places[name] then
-			wraith.notify("no shell is named " .. name .. " · scratch or side")
+			wraith.notify(
+				next(places) and "no shell is named " .. name .. " · " .. offered or "rift has no shell to show"
+			)
 			return nil
 		end
 		return name
@@ -311,14 +321,6 @@ function M.setup(options)
 			end
 		end
 	end
-
-	local offered = {}
-	for _, name in ipairs({ "scratch", "side" }) do
-		if places[name] then
-			offered[#offered + 1] = name .. (places[name].key and " (" .. spoken(places[name].key) .. ")" or "")
-		end
-	end
-	offered = table.concat(offered, " or ")
 
 	wraith.commands.create("terminal", function(ctx)
 		local name = named(ctx.argument)
