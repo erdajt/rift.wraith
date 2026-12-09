@@ -333,14 +333,13 @@ function M.setup(options)
 		local shell = shells[name]
 		if alive("buffers", shell.buffer) then
 			live(name, ctx)
-			shell.restarts = 0
+			shell.restarts, shell.due = 0, nil
 			wraith.terminals.restart(shell.buffer)
 		else
 			show(name, ctx)
 		end
 	end, "restart a shell: " .. offered, { replace = true })
 
-	-- a shell that ended is started again, a few times: one that keeps ending at once is left for the user.
 	wraith.events.on("terminals_changed", function(ctx)
 		for _, item in ipairs(ctx.data.items or {}) do
 			for name, shell in pairs(shells) do
@@ -351,11 +350,11 @@ function M.setup(options)
 						shell.restarts = 0
 					end
 					if restart and item.exited and shell.restarts < limit then
-						shell.restarts, shell.started = shell.restarts + 1, os.time()
-						local buffer = shell.buffer
+						shell.restarts, shell.due = shell.restarts + 1, run
 						wraith.timer.start(delay, function()
-							if shell.buffer == buffer and alive("buffers", buffer) then
-								wraith.terminals.restart(buffer)
+							if shell.due == run and alive("buffers", shell.buffer) then
+								shell.due, shell.started = nil, os.time()
+								wraith.terminals.restart(shell.buffer)
 							end
 						end)
 					else
