@@ -185,10 +185,11 @@ function M.setup(options)
 	local function live(name, ctx)
 		local shell = shells[name]
 		if alive("windows", shell.window) and alive("buffers", shell.buffer) then
-			wraith.windows.configure(
-				shell.window,
-				{ buffer_id = shell.buffer, title = title(name, false, ctx and ctx.status) }
-			)
+			wraith.windows.configure(shell.window, {
+				buffer_id = shell.buffer,
+				title = title(name, false, ctx and ctx.status),
+				cursor = { line = 0, column = 0 },
+			})
 		end
 		if alive("buffers", shell.reader) then
 			wraith.buffers.delete(shell.reader)
