@@ -369,15 +369,23 @@ function M.setup(options)
 		end
 	end)
 
-	-- wraith asks for a shell when it has a command to stage and none is on screen.
 	wraith.events.on("terminal_wanted", function(ctx)
-		local name = places.scratch and "scratch" or "side"
+		local wanted = ctx.data.name or ""
+		if ctx.data.reason == "toggle" then
+			if places[wanted] then
+				toggle(wanted, ctx)
+			end
+			return
+		end
+		local name = places.scratch and "scratch" or places.side and "side"
 		for candidate, shell in pairs(shells) do
 			if ctx.data.buffer ~= "" and shell.buffer == ctx.data.buffer then
 				name = candidate
 			end
 		end
-		show(name, ctx)
+		if name then
+			show(name, ctx)
+		end
 	end)
 end
 
