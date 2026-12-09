@@ -63,8 +63,7 @@ local function key(value, name)
 	return value
 end
 
--- setup gives wraith its shells: one in the middle of the screen, one beside the conversation, and a normal
--- mode over what either has printed. every option has a default; false leaves a shell or a key out.
+-- setup gives wraith its shells and a normal mode over what they print; false leaves a shell or a key out.
 function M.setup(options)
 	options = options or {}
 	for name in pairs(options) do
@@ -115,23 +114,17 @@ function M.setup(options)
 				"rift scratch key"
 			),
 			title = "scratch shell",
-			window = {
-				kind = "float",
-				position = "center",
-				width_ratio = fraction(
-					scratch.width or configured("terminal.overlay_width") or 0.7,
-					0.3,
-					1,
-					"rift scratch width"
-				),
-				height_ratio = fraction(
-					scratch.height or configured("terminal.overlay_height") or 0.6,
-					0.3,
-					1,
-					"rift scratch height"
-				),
-			},
+			window = function()
+				return {
+					kind = "float",
+					position = "center",
+					width_ratio = scratch.width or configured("terminal.overlay_width") or 0.7,
+					height_ratio = scratch.height or configured("terminal.overlay_height") or 0.6,
+				}
+			end,
 		}
+		fraction(scratch.width or 0.7, 0.3, 1, "rift scratch width")
+		fraction(scratch.height or 0.6, 0.3, 1, "rift scratch height")
 	end
 	if options.side ~= false then
 		local side = options.side == nil and {} or options.side
@@ -142,17 +135,15 @@ function M.setup(options)
 				"rift side key"
 			),
 			title = "side shell",
-			window = {
-				kind = "split",
-				position = "right",
-				width_ratio = fraction(
-					side.width or configured("terminal.split_width") or 0.4,
-					0.2,
-					0.8,
-					"rift side width"
-				),
-			},
+			window = function()
+				return {
+					kind = "split",
+					position = "right",
+					width_ratio = side.width or configured("terminal.split_width") or 0.4,
+				}
+			end,
 		}
+		fraction(side.width or 0.4, 0.2, 0.8, "rift side width")
 	end
 
 	local shells, recent = {}, nil
@@ -278,10 +269,7 @@ function M.setup(options)
 			wraith.windows.focus(shell.window)
 			return
 		end
-		local place = {}
-		for field, value in pairs(places[name].window) do
-			place[field] = value
-		end
+		local place = places[name].window()
 		place.focus, place.title = true, title(name, false, ctx and ctx.status)
 		shell.window = wraith.windows.open(shell.buffer, place)
 	end
@@ -321,12 +309,20 @@ function M.setup(options)
 		end
 	end
 
+	local offered = {}
+	for _, name in ipairs({ "scratch", "side" }) do
+		if places[name] then
+			offered[#offered + 1] = name .. (places[name].key and " (" .. spoken(places[name].key) .. ")" or "")
+		end
+	end
+	offered = table.concat(offered, " or ")
+
 	wraith.commands.create("terminal", function(ctx)
 		local name = named(ctx.argument)
 		if name then
 			toggle(name, ctx)
 		end
-	end, "show or hide a shell: scratch or side", { replace = true })
+	end, "show or hide a shell: " .. offered, { replace = true })
 
 	wraith.commands.create("terminal-restart", function(ctx)
 		local name = named(ctx.argument)
@@ -341,14 +337,15 @@ function M.setup(options)
 		else
 			show(name, ctx)
 		end
-	end, "restart a shell: scratch or side", { replace = true })
+	end, "restart a shell: " .. offered, { replace = true })
 
 	-- a shell that ended is started again, a few times: one that keeps ending at once is left for the user.
 	wraith.events.on("terminals_changed", function(ctx)
 		for _, item in ipairs(ctx.data.items or {}) do
 			for name, shell in pairs(shells) do
-				if item.buffer == shell.buffer and not item.running and shell.seen ~= item.id then
-					shell.seen = item.id
+				local run = item.buffer .. " " .. item.generation
+				if item.buffer == shell.buffer and not item.running and shell.seen ~= run then
+					shell.seen = run
 					if os.time() - shell.started > 2 then
 						shell.restarts = 0
 					end
