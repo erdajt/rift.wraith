@@ -24,7 +24,7 @@ press escape twice within the key timeout. the window then shows what the shell 
 | vim motions, counts, `/`, `n`, `N` | move and search |
 | `v`, `V`, `y`, `Y`, `ye`, `yf<char>` | select and copy |
 | `r` | reads the shell's text again |
-| `ctrl+g` | shares the text with the assistant, then returns to the shell |
+| `ctrl+g` | shares the text, or the selection, with the assistant; the window goes back to the shell and the keys to the prompt |
 | `i`, `a`, `q`, `escape` | return to the shell |
 
 the text is a snapshot: the program keeps running and printing while you read. the first escape still reaches the program, so a program that waits on escape is not held up by the mapping.

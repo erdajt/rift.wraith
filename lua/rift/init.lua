@@ -229,10 +229,12 @@ function M.setup(options)
 					read(name)
 				end, "read the shell's text again")
 				if share then
-					wraith.buffers.set_keymap(shell.reader, "buffer.normal", share, function(inner)
-						wraith.terminals.share(shell.buffer)
-						live(name, inner)
-					end, "share this text with the assistant")
+					for _, mode in ipairs({ "buffer.normal", "buffer.visual" }) do
+						wraith.buffers.set_keymap(shell.reader, mode, share, function(inner)
+							wraith.terminals.share(shell.buffer, shell.window)
+							live(name, inner)
+						end, "share this text, or the selection, with the assistant")
+					end
 				end
 			end
 			wraith.windows.configure(shell.window, {
