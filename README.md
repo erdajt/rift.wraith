@@ -31,7 +31,7 @@ the text is a snapshot: the program keeps running and printing while you read. t
 
 ## when a shell ends
 
-a shell that exits is started again in the same window after a moment. one that exits three times within two seconds of starting is left as it is, with a notice; `/terminal-restart scratch` or `/terminal-restart side` starts it again, and restarts a running one. a command staged for the shell is kept across a restart.
+a shell that exits is started again in the same window after a moment. one that keeps exiting within two seconds of being started is restarted three times and then left as it is, with a notice; `/terminal-restart scratch` or `/terminal-restart side` starts it again, and restarts a running one. a command staged for the shell is kept across a restart.
 
 ## staging a command
 
@@ -63,7 +63,7 @@ require("rift").setup({
 | `command`, `directory` | the program and where it starts; wraith's `shell` and `terminal.directory` settings when omitted |
 | `hints` | whether a shell's frame names its keys: `true`, `false`, or `"tips"` to follow wraith's `tips` setting |
 
-every option is optional. the keys and sizes default to wraith's own settings where you have set them: `keys.terminal_overlay`, `keys.terminal_split`, `keys.terminal_unfocus`, `keys.output_share`, `terminal.overlay_width`, `terminal.overlay_height` and `terminal.split_width`.
+every option is optional, and `hints` is on unless you turn it off, whatever wraith's `tips` setting says. the keys and sizes default to wraith's own settings where you have set them: `keys.terminal_overlay`, `keys.terminal_split`, `keys.terminal_unfocus`, `keys.output_share`, `terminal.overlay_width`, `terminal.overlay_height` and `terminal.split_width`.
 
 ## requirements
 

@@ -1,6 +1,6 @@
 local M = {}
 
--- notation writes a key the way wraith's settings name it ("alt+e") the way a mapping is written ("<A-e>").
+-- notation turns a key as wraith's settings name it ("alt+e") into a mapping's notation ("<A-e>").
 local function notation(key)
 	local prefix = ""
 	while true do
