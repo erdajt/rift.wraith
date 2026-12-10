@@ -8,7 +8,7 @@ rift ships with wraith and loads through Shroud. without it wraith has no shell 
 
 | shell | key | where |
 | --- | --- | --- |
-| scratch | `alt+e` | a floating window in the middle of the conversation |
+| scratch | `alt+e` | a floating window in the middle of the screen, over the prompt too |
 | side | `alt+s` | a split on the right of the conversation |
 
 a key shows its shell and puts the keyboard in it, or hides it. hiding a shell leaves its program running: what it printed is there when it is shown again. `ctrl+\` returns to the prompt and leaves the shell on screen. `/terminal scratch` and `/terminal side` do what the keys do, and `/terminal` alone acts on the shell shown last.
@@ -55,7 +55,7 @@ require("rift").setup({
 
 | option | meaning |
 | --- | --- |
-| `scratch`, `side` | the key and the size of each shell as fractions of the conversation; `false` leaves the shell out |
+| `scratch`, `side` | the key and the size of each shell: the scratch shell as fractions of the whole screen, the side shell as a fraction of the conversation; `false` leaves the shell out |
 | `unfocus` | the key that returns to the prompt; `false` for none |
 | `normal` | the keys that enter normal mode; `false` for none |
 | `share` | the key that shares the text in normal mode; `false` for none |

@@ -118,6 +118,7 @@ function M.setup(options)
 				return {
 					kind = "float",
 					position = "center",
+					area = wraith.capabilities.window_area and "screen" or nil,
 					width_ratio = scratch.width or configured("terminal.overlay_width") or 0.7,
 					height_ratio = scratch.height or configured("terminal.overlay_height") or 0.6,
 				}
